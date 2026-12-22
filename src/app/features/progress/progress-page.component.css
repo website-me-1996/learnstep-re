@@ -1,0 +1,255 @@
+.progress-main {
+  padding-block: clamp(24px, 5vw, 54px);
+}
+
+.back-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--app-accent);
+  text-decoration: none;
+}
+
+.progress-heading {
+  max-width: 760px;
+  margin-block: 18px 28px;
+}
+
+.eyebrow {
+  color: var(--app-accent);
+  font-weight: 750;
+}
+
+h1 {
+  margin-block: 0 10px;
+  font-size: clamp(1.8rem, 5vw, 2.6rem);
+  line-height: 1.4;
+}
+
+.progress-heading > p:last-child {
+  color: var(--app-muted);
+  line-height: 1.8;
+}
+
+.progress-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.progress-card {
+  display: grid;
+  align-content: space-between;
+  min-height: 132px;
+  padding: clamp(14px, 2.5vw, 22px);
+  border: 1px solid var(--app-line);
+  border-radius: 14px;
+  background: var(--app-surface);
+  color: var(--app-muted);
+}
+
+.progress-card strong {
+  color: var(--app-ink);
+  font-size: clamp(1.7rem, 4vw, 2.25rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.weekly-activity {
+  margin-block-start: 16px;
+  padding: clamp(14px, 2.5vw, 22px);
+  border: 1px solid var(--app-line);
+  border-radius: 14px;
+  background: var(--app-surface);
+  color: var(--app-ink);
+}
+
+.weekly-activity h2 {
+  margin-block: 0 16px;
+  font-size: 1.1rem;
+}
+
+.weekly-chart {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.weekly-day {
+  display: grid;
+  min-width: 0;
+  justify-items: center;
+  gap: 6px;
+  color: var(--app-muted);
+  font-size: 0.8rem;
+}
+
+.weekly-day meter {
+  width: 100%;
+  max-width: 72px;
+  height: 14px;
+  accent-color: var(--app-accent);
+}
+
+.weekly-day strong {
+  color: var(--app-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.weekly-coaching {
+  margin-block-start: 16px;
+  padding: clamp(14px, 2.5vw, 22px);
+  border: 1px solid var(--app-line);
+  border-radius: 14px;
+  background: var(--app-surface);
+  color: var(--app-ink);
+}
+
+.weekly-coaching h2,
+.weekly-recommendation h3 {
+  margin-block: 0 12px;
+  font-size: 1.1rem;
+}
+
+.weekly-insight,
+.weekly-strength,
+.weekly-recommendation p,
+.weekly-source {
+  line-height: 1.8;
+}
+
+.weekly-insight {
+  font-weight: 700;
+}
+
+.weekly-strength,
+.weekly-source {
+  color: var(--app-muted);
+}
+
+.weekly-coaching-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-block: 16px;
+}
+
+.weekly-coaching-stats > div {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--app-line);
+  border-radius: 10px;
+  color: var(--app-muted);
+}
+
+.weekly-coaching-stats strong {
+  color: var(--app-ink);
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.weekly-recommendation {
+  margin-block-start: 16px;
+  padding: 14px;
+  border-inline-start: 3px solid var(--app-accent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--app-accent) 8%, var(--app-surface));
+}
+
+.weekly-error-details {
+  margin-block-start: 14px;
+  color: var(--app-muted);
+}
+
+.weekly-error-details summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+}
+
+.weekly-error-details ul {
+  display: grid;
+  gap: 8px;
+  padding-inline-start: 22px;
+}
+
+.weekly-error-details li {
+  padding-inline-start: 2px;
+}
+
+.weekly-error-details li strong {
+  margin-inline-start: 8px;
+  color: var(--app-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-warning,
+.progress-error {
+  padding: 12px;
+  border: 1px solid #9c564e;
+  border-radius: 9px;
+}
+
+.progress-note {
+  margin-block-start: 18px;
+  color: var(--app-muted);
+  line-height: 1.8;
+}
+
+@media (max-width: 700px) {
+  .progress-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .weekly-coaching-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .progress-card {
+    min-height: 112px;
+  }
+}
+
+@media (max-width: 360px) {
+  .progress-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .weekly-coaching-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.ask-local {
+  font: inherit;
+  cursor: pointer;
+  min-height: 44px;
+  padding: .55rem .9rem;
+  margin-block: .4rem;
+  border-radius: .7rem;
+  color: var(--app-accent);
+  background: var(--app-surface);
+  border: 1px solid currentColor;
+}
+.ask-local:disabled { opacity: .65; cursor: wait; }
+
+.progress-main {max-width:960px;margin-inline:auto;padding-block:clamp(14px,3vw,34px)}
+.progress-heading {margin-block:4px 14px}
+.progress-heading p {margin-block:0}
+.weekly-coaching {margin-block:10px 16px}
+.weekly-coaching h2 {font-size:1.2rem}
+.weekly-recommendation {margin-block:12px}
+.weekly-recommendation p {margin-block:.4rem}
+.progress-disclosure,.weekly-ai-options {border:1px solid var(--app-line);border-radius:12px;background:var(--app-surface);padding-inline:clamp(12px,2vw,20px);margin-block:12px}
+.progress-disclosure > summary,.weekly-ai-options > summary {cursor:pointer;min-height:44px;padding-block:12px;font-weight:700}
+.progress-disclosure[open],.weekly-ai-options[open] {padding-block-end:12px}
+.progress-disclosure[open] > summary {border-bottom:1px solid var(--app-line);margin-block-end:12px}
+.progress-primary {display:inline-flex;min-height:44px;align-items:center;background:var(--app-accent);color:var(--app-surface);border-radius:.75rem;padding:.5rem 1rem;font-weight:750;text-decoration:none}
+.progress-note {font-size:.85rem}
+.weekly-ai-options [role=status]:empty {display:none}
+
+
+.progress-heading{max-width:none;padding:var(--ui-panel-padding);border:1px solid var(--app-line);border-radius:var(--ui-radius);background:var(--ui-heading-bg)}
+.progress-card,.weekly-activity,.weekly-coaching,.progress-disclosure,.weekly-ai-options{border-radius:var(--ui-radius);box-shadow:var(--ui-shadow)}
+.progress-card{border-block-start:3px solid var(--app-accent)}

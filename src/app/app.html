@@ -1,0 +1,64 @@
+<div class="preview-shell" [class.sidebar-layout]="sidebar()" [class.sidebar-collapsed]="sidebar() && sidebarCollapsed()">
+  @if(rewards.celebrating()){
+    <div class="star-toast" role="status" aria-live="polite">★ {{appearance.text('نجمة جديدة','Star earned')}}</div>
+  }
+  <button type="button" class="skip" (click)="focusPage()">{{appearance.text('تخطَّ التنقّل إلى المحتوى','Skip to content')}}</button>
+  <header class="preview-header" (keydown.escape)="dismissMenu($event)">
+    <button #menuToggle class="menu-toggle" type="button" [hidden]="wide() && !sidebar()" aria-controls="main-navigation" [attr.aria-expanded]="menuExpanded()" [attr.aria-label]="menuExpanded() ? appearance.text('طي القائمة','Collapse menu') : appearance.text('فتح القائمة','Open menu')" (click)="toggleMenu()">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <a class="brand" routerLink="/home" [attr.aria-label]="appearance.text('Learn Step — الرئيسية', 'Learn Step — Home')">
+      <svg class="brand-mark" aria-hidden="true" viewBox="0 0 64 64" width="38" height="38" fill="none">
+        <rect class="brand-tile" x="2" y="2" width="60" height="60" rx="16"/>
+        <rect class="brand-bars" x="13" y="35" width="15" height="7" rx="3.5"/>
+        <rect class="brand-bars" x="13" y="22" width="20" height="7" rx="3.5"/>
+        <path class="brand-chevron" d="M41 21l10 11-10 11" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="brand-wordmark"><strong>Learn Step</strong></span>
+    </a>
+    <div class="header-account">
+      <button type="button" class="lang-toggle" (click)="appearance.setLanguage(appearance.locale() === 'en' ? 'ar' : 'en')" [attr.aria-label]="appearance.locale() === 'en' ? 'التبديل إلى العربية' : 'Switch to English'">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14.5 14.5 0 0 1 0 18M12 3a14.5 14.5 0 0 0 0 18"/></svg>
+        <span>{{appearance.locale() === 'en' ? 'العربية' : 'EN'}}</span>
+      </button>
+      @if(cloud.account()){
+        <a class="account-control" routerLink="/profile" data-header-account="manage">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2a7.5 7.5 0 0 1 15 0v2"/></svg>
+          <span>{{appearance.text('حسابي','My account')}}</span>
+        </a>
+      } @else if(cloud.phase()==='guest'){
+        <a class="account-control google-entry" href="/api/account/v1/login" data-header-account="login">
+          <svg aria-hidden="true" viewBox="0 0 48 48" width="20" height="20">
+            <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5h6.6c3.9-3.6 6.1-8.8 6.1-14.9z"/>
+            <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5a12.3 12.3 0 0 1-18.3-6.5H5.8v5.2A20 20 0 0 0 24 44z"/>
+            <path fill="#FBBC05" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.2H5.8a20 20 0 0 0 0 17.6z"/>
+            <path fill="#EA4335" d="M24 11.9c3 0 5.8 1 8 3.2l5.9-5.9A19.1 19.1 0 0 0 24 4 20 20 0 0 0 5.8 15.2l6.8 5.2A12 12 0 0 1 24 11.9z"/>
+          </svg>
+          <span>{{appearance.text('الدخول بحساب Google','Sign in with Google')}}</span>
+        </a>
+      }
+    </div>
+    <nav id="main-navigation" class="header-actions" [hidden]="!wide() && !mobileMenuOpen()" [attr.aria-label]="appearance.text('التنقّل الرئيسي','Main navigation')">
+      @for(item of navItems; track item.route){
+        <a routerLinkActive="current" ariaCurrentWhenActive="page" [routerLink]="item.route" [attr.data-nav-view]="item.icon === 'code' ? 'practice' : null" [attr.aria-label]="appearance.text(item.ar,item.en)" [attr.title]="sidebar() && sidebarCollapsed() ? appearance.text(item.ar,item.en) : null">
+          <svg aria-hidden="true" class="nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            @switch(item.icon){
+              @case('home'){<path d="m3 10 9-7 9 7v10H3zM9 20v-7h6v7"/>}
+              @case('dashboard'){<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>}
+              @case('paths'){<path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/>}
+              @case('code'){<path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-16-4 20"/>}
+              @case('folder'){<path d="M3 5h7l2 3h9v12H3z"/>}
+              @case('chart'){<path d="M4 20V10h3v10m3 0V4h3v16m3 0v-7h3v7M3 20h18"/>}
+              @case('settings'){<circle cx="12" cy="12" r="3"/><path d="m9 3-.6 2.4-2 .9L4 5.6 2.5 8l1.7 1.9-.1 2.2L2.5 14 4 16.6l2.4-.7 2 1L9 20h3l.6-2.5 2-.9 2.4.7 1.5-2.5-1.7-1.9.1-2.2L18.5 9 17 6.5l-2.4.7-2-1L12 3z" transform="translate(1 0)"/>}
+            }
+          </svg>
+          <span class="nav-label">{{appearance.text(item.ar,item.en)}}</span>
+        </a>
+      }
+    </nav>
+  </header>
+  <router-outlet></router-outlet>
+  <learnstep-practice-host></learnstep-practice-host>
+</div>
+
+@for (question of confirmation.pending() ? [confirmation.pending()] : []; track question) { <learnstep-confirmation /> }

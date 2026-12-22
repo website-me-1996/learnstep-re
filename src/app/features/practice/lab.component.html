@@ -1,0 +1,198 @@
+<ng-template #visual let-output>
+  @if(output.columns?.length){
+    <div class="grid-scroll" tabindex="0" role="region" [attr.aria-label]="output.name||a.text('جدول النتائج','Result table')">
+      <table dir="ltr">
+        @if(output.name){<caption>{{output.name}}</caption>}
+        <thead><tr>@for(column of output.columns;track $index){<th scope="col">{{column}}</th>}</tr></thead>
+        <tbody>@for(row of output.rows;track $index){
+          <tr>@for(cell of row;track $index){<td dir="auto">{{cell??'NULL'}}</td>}</tr>
+        }</tbody>
+      </table>
+    </div>
+  } @else {
+    <pre dir="ltr">{{output.text??a.text('لا توجد صفوف','No rows')}}</pre>
+  }
+</ng-template>
+<main class="practice-exercise">
+  <header class="lab-editorial-head">
+    <a class="practice-back" [routerLink]="['/practice',lab().track]" queryParamsHandling="preserve">{{a.text('العودة للتمارين','Back to exercises')}}</a>
+    <h1><learnstep-bidi [text]="label(lab().title)" /></h1>
+    <details class="practice-reference"><summary>{{a.text('هدف التمرين','Exercise goal')}}</summary><p><learnstep-bidi [text]="label(lab().goal)" /></p></details>
+    <div class="lab-stepper">
+      <ol class="lab-step-pills" [attr.aria-label]="a.text('مراحل التمرين','Exercise steps')">
+        @for(s of lab().steps;track s.id;let i=$index){
+          <li [attr.data-step-state]="i<state().answers.length?'done':i===state().cursor?'current':'upcoming'"
+              [attr.aria-current]="i===state().cursor?'step':null">
+            <span>{{i+1}}</span>
+          </li>
+        }
+      </ol>
+      <progress [max]="lab().steps.length" [value]="state().answers.length" [attr.aria-label]="a.text('الخطوات المكتملة','Completed steps')"></progress>
+    </div>
+  </header>
+  @if(warning()){<p role="alert">{{warning()}}</p>}
+  <div class="workspace">
+    <article>
+      @if(step;as s){
+        <small class="practice-step-count">{{a.text('الخطوة','Step')}} {{state().cursor+1}} / {{lab().steps.length}}</small>
+        <h2 aria-live="polite"><learnstep-bidi [text]="label(s.title)" /></h2>
+        <p class="practice-task"><learnstep-bidi [text]="label(s.task)" /></p>
+        @if(accepted;as answer){
+          @if(answer.code){<pre dir="ltr">{{answer.code}}</pre>}
+          @if(!status()){<b>{{a.text('اجتزت الخطوة','Step passed')}}</b>}
+        } @else if(!blocked()){
+          @if(s.kind==='choice'){
+            @for(option of s.options;track $index){
+              <button class="option" (click)="choose($index)"><learnstep-bidi [text]="label(option)" /></button>
+            }
+          } @else if(s.kind!=='interact'){
+            @if(context){<details><summary>{{a.text('الكود المحيط','Surrounding code')}}</summary><pre dir="ltr">{{context}}</pre></details>}
+            <label>{{a.text('كود الخطوة','Step code')}}
+              @if(!busy()){
+                <div class="token-bar" dir="ltr" role="toolbar" [attr.aria-label]="a.text('إدراج سريع','Quick insert')">
+                  @for(token of quickTokens;track token){
+                    <button type="button" class="token-chip" (click)="insertToken(token,editor)">{{token}}</button>
+                  }
+                </div>
+              }
+              <textarea #editor dir="ltr" rows="6" spellcheck="false" [value]="code" [readOnly]="busy()" [maxLength]="limit"
+                (input)="edit(editor.value)" (keydown.control.enter)="$event.preventDefault(); check()" (keydown.meta.enter)="$event.preventDefault(); check()"></textarea>
+            </label>
+            @if(busy()){
+              <button class="stop" (click)="stop()">{{a.text('إيقاف التشغيل','Stop')}}</button>
+            } @else {
+              <button class="primary check" (click)="check()">{{s.kind==='angular'?a.text('تحقق من الكود','Check code'):a.text('شغّل الخطوة','Run this step')}}</button>
+            }
+          }
+        }
+      } @else {
+        <h2>{{a.text('أكملت التمرين','Exercise complete')}}</h2>
+        @if(next();as item){
+          <a class="practice-next-link" [routerLink]="item.href?['/build-page']:['/practice',item.track,item.id]" queryParamsHandling="preserve">{{a.text('التمرين التالي','Next exercise')}} · <learnstep-bidi [text]="label(item.title)" /></a>
+        } @else {
+          <a [routerLink]="['/practice',lab().track]" queryParamsHandling="preserve">{{a.text('اختار تمرينًا آخر','Choose another exercise')}}</a>
+        }
+      }
+      <p role="status">@if(busy()){{{a.text('جارٍ التحقق…','Checking…')}}} @else {<learnstep-bidi [text]="status()" />}</p>
+      @if(attempt()?.diagnostic;as detail){
+        <details><summary>{{a.text('تفاصيل الخطأ','Error details')}}</summary><pre dir="ltr">{{detail}}</pre></details>
+      }
+      @if(step && !accepted && !busy() && !blocked()){
+        @if(hints()){
+          @if(coachAnalysis();as analysis){
+            <div class="native-hint-box" role="region" [attr.aria-label]="a.text('تلميح التمرين','Practice hint')" dir="auto" data-source="learnstep-native">
+              <div class="hint-head">
+                <span class="hint-badge">{{hints()===1?a.text('تلميح موجّه','Targeted hint'):a.text('تلميح مخصّص','Personalized hint')}}</span>
+                @if(analysis.diagnosis.lineNumber;as ln){
+                  <span class="hint-line">{{a.text('السطر '+ln,'Line '+ln)}}</span>
+                }
+                @if(hints()>=2){
+                  <span class="hint-style-chip">{{styleLabel(analysis.style)}}</span>
+                }
+              </div>
+              <p class="hint-text" aria-live="polite"><learnstep-bidi [text]="guidance()" /></p>
+              @if(nativeDiagnosisText();as diagText){
+                <p class="native-diag-text" dir="auto"><learnstep-bidi [text]="diagText" /></p>
+              }
+              @if(hints()>=2){
+                <p class="hint-style-tip" dir="auto"><learnstep-bidi [text]="a.text(analysis.diagnosis.styles[analysis.style][0],analysis.diagnosis.styles[analysis.style][1])" /></p>
+              }
+              <learnstep-reexplain-panel [angle]="activeReexplanation()" [total]="practiceReexplanations().length" />
+              @if(analysis.diagnosis.visualDiagram || hints()>=2){
+                <details class="hint-more">
+                  <summary>{{a.text('خريطة وتفاصيل الأسلوب','Visual map & style details')}}</summary>
+                  @if(analysis.diagnosis.visualDiagram;as diagram){
+                    <p class="hint-visual" dir="auto">{{a.text(diagram[0],diagram[1])}}</p>
+                  }
+                  @if(hints()>=2){
+                    <small class="hint-profile-meta">
+                      @if(analysis.profile.phase==='personalized'){
+                        {{a.text('مخصّص وفق أسلوبك المثبت خلال 14 يومًا من الدراسة الفعلية.','Tailored to your proven style from 14 days of real study.')}}
+                      } @else {
+                        {{a.text('المدرّب يتعرّف على أسلوب فهمك ('+analysis.profile.calibration.readinessPercent+'% نحو خطة الـ 14 يومًا).','Calibrating to your comprehension style ('+analysis.profile.calibration.readinessPercent+'% toward 14-day personalization).')}}
+                      }
+                    </small>
+                  }
+                </details>
+              }
+            </div>
+          } @else {
+            <p class="hint-text" aria-live="polite"><learnstep-bidi [text]="guidance()" /></p>
+          }
+        }
+        <div class="hint-actions">
+          @if(hints()<2){
+            <button class="hint" (click)="hint()">{{hints()?a.text('تلميح أوضح','More detail'):a.text('تلميح','Hint')}}</button>
+          }
+          @if(hints()>0 && coachAnalysis()){
+            <button type="button" class="reexplain-btn" data-reexplain-btn (click)="reexplainPractice()">
+              {{altBtnLabel()}}
+            </button>
+          }
+        </div>
+        @if(coach();as failed){
+          @for(item of [failed];track item){<learnstep-attempt-coach [attempt]="item" [builtIn]="false" [showSmartButton]="false" />}
+        }
+        @if(example){
+          <button class="solution" (click)="solution.set(!solution())" [attr.aria-expanded]="solution()">
+            {{solution()?a.text('إخفاء الحل','Hide solution'):a.text('عرض الحل','Show solution')}}
+          </button>
+          @if(solution()){<pre dir="auto">{{example}}</pre>}
+        }
+      }
+      @if(!busy() && !blocked()){
+        <div class="controls">
+          @if(state().cursor){<button class="back" (click)="move(-1)">{{a.text('السابق','Back')}}</button>}
+          @if(accepted){<button class="primary next" (click)="move(1)">{{a.text('التالي','Next')}}</button>}
+        </div>
+      }
+    </article>
+    <aside>
+      <div class="aside-head">
+        <h2>{{preview()?a.text('معاينة تطبيقك','Preview'):a.text('النتيجة والبيانات','Output & data')}}</h2>
+        @if(showAsideTabs){
+          <div class="aside-tabs" role="tablist" [attr.aria-label]="a.text('عرض اللوحة','Panel view')">
+            <button type="button" role="tab" [attr.aria-selected]="activeAsideTab==='output'" (click)="asideTab.set('output')">
+              {{preview()?a.text('المعاينة','Preview'):a.text('نتيجتك','Output')}}
+            </button>
+            @if(hasDataTab){
+              <button type="button" role="tab" [attr.aria-selected]="activeAsideTab==='data'" (click)="asideTab.set('data')">
+                {{a.text('جداول التمرين','Data')}}
+              </button>
+            }
+            @if(hasExpectedTab){
+              <button type="button" role="tab" [attr.aria-selected]="activeAsideTab==='expected'" (click)="asideTab.set('expected')">
+                {{a.text('المطلوب','Expected')}}
+              </button>
+            }
+          </div>
+        }
+      </div>
+      <iframe #frame sandbox="allow-scripts" referrerpolicy="no-referrer" [hidden]="!preview() || activeAsideTab!=='output'" [title]="a.text('معاينة التمرين','Exercise preview')"></iframe>
+      @if(activeAsideTab==='output'){
+        @if(comparable){
+          <div class="controls">
+            <button [attr.aria-pressed]="before()" (click)="compare(true)">{{a.text('قبل','Before')}}</button>
+            <button [attr.aria-pressed]="!before()" (click)="compare(false)">{{a.text('بعد','After')}}</button>
+          </div>
+        }
+        @if(measurement()){<p>{{label(step?.measure?.label)}} · {{measurement()}}</p>}
+        @if(!preview()){
+          @if(attempt()?.evidence;as evidence){<b>{{a.text('الحالة','Case')}} {{evidence.caseNumber}}</b>}
+          @if(params){<pre dir="ltr">{{params}}</pre>}
+          @if(output;as shown){
+            <ng-container *ngTemplateOutlet="visual;context:{$implicit:shown}" />
+          } @else {
+            @for(part of lab().sketch;track $index){<b><learnstep-bidi [text]="label(part)" /></b>}
+          }
+        }
+      } @else if(activeAsideTab==='data' && lab().fixture;as fixture){
+        @for(table of fixture.tables;track $index){
+          <ng-container *ngTemplateOutlet="visual;context:{$implicit:table}" />
+        }
+      } @else if(activeAsideTab==='expected' && attempt()?.expected;as expected){
+        <ng-container *ngTemplateOutlet="visual;context:{$implicit:expected}" />
+      }
+    </aside>
+  </div>
+</main>

@@ -1,0 +1,151 @@
+<main class="progress-main">
+  <a class="back-link" routerLink="/learning-paths">{{ appearance.text('← مسارات التعلّم', 'Learning paths →') }}</a>
+  <header class="progress-heading">
+    <h1>{{ appearance.text('تقدّمي', 'My progress') }}</h1>
+    <p>{{ appearance.text('اعرف خطوتك التالية من محاولاتك الأخيرة.', 'Find your next step from your recent attempts.') }}</p>
+  </header>
+
+  @if (error()) {
+    <p class="progress-error" role="alert">{{ errorCopy() }}</p>
+  } @else if (snapshot(); as data) {
+    @if (data.weeklyCoaching; as coach) {
+      <section class="weekly-coaching" [attr.aria-label]="appearance.text('التقييم الأسبوعي وخطة التدريب', 'Weekly assessment and practice plan')">
+        <h2>{{ appearance.text('تقييمك الأسبوعي', 'Your weekly assessment') }}</h2>
+        <p class="weekly-insight">{{ appearance.text(coach.weakness, coach.weaknessEnglish) }}</p>
+        <p class="weekly-strength">{{ appearance.text(coach.strength, coach.strengthEnglish) }}</p>
+        @if (coach.focus && coach.plan.length) {
+          <div class="weekly-recommendation">
+            <h3>{{ appearance.text('خطوتك التالية · ٥ دقائق', 'Your next step · 5 minutes') }}</h3>
+            <p><strong>{{appearance.text("ركّز على","Focus on")}}:</strong> <bdi>{{coach.focus.concept}}</bdi></p>
+            @let selectedPlan = trustedPlan(coach) ?? coach.plan[0];
+            <p data-weekly-plan [attr.data-workout-id]="selectedPlan.id ?? null">{{ appearance.text(selectedPlan.instruction, selectedPlan.label) }}</p>
+            @if(trustedPlan(coach)){<small>{{appearance.text("توصية من سجل المحاولات وقواعد التدريب","Recommendation from practice evidence and teaching rules")}}</small>}
+            @if (recommendation()) { <small>{{appearance.text('مراجعة مدرّب Learn Step الذكي وافقت التوصية','Learn Step Coach review agreed')}}</small> }
+            @if(data.journal){<learnstep-growth [data]="data" [mode]="'focus'" />}
+            @if (coach.enough && coach.plan.length === 3) {
+              <details class="weekly-ai-options"><summary>{{appearance.text('مساعدة مدرّب Learn Step الذكي (اختياري)','Learn Step Coach help (optional)')}}</summary>
+              @if (tutor.status().enabled) {
+                <button class="ask-local" [disabled]="thinking()" (click)="askTutor()">
+                  {{ appearance.text('مراجعة التدريب بمدرّب Learn Step الذكي', 'Ask Learn Step Coach to review the workout') }}
+                </button>
+              } @else {
+                <a routerLink="/settings">{{appearance.text('تفعيل مدرّب Learn Step الذكي من الإعدادات','Enable Learn Step Coach in settings')}}</a>
+              }
+              <div role="status">
+                @if(fallback()){ {{appearance.text('التدريب المبني على محاولاتك جاهز للاستخدام مباشرة.','Your evidence-based workout is ready to use directly.')}} }
+              </div>
+              </details>
+            }
+          </div>
+        }
+
+        @if (!coach.focus || !coach.plan.length) {
+          <a class="progress-primary" routerLink="/practice">{{appearance.text('جرّب تمرينًا','Try an exercise')}}</a>
+        }
+        <details class="progress-disclosure" data-progress-section="weekly-stats">
+          <summary>{{appearance.text('تفاصيل التقييم الأسبوعي','Weekly assessment details')}}</summary>
+        <div class="weekly-coaching-stats">
+          <div>
+            <span>{{ appearance.text('خطوات جُرّبت', 'Steps tried') }}</span>
+            <strong>{{ formatCount(coach.tasks) }}</strong>
+          </div>
+          <div>
+            <span>{{ appearance.text('محاولات قابلة للتقييم', 'Scored attempts') }}</span>
+            <strong>{{ formatCount(coach.attempts) }}</strong>
+          </div>
+          <div>
+            <span>{{ appearance.text('خطوات ناجحة', 'Steps passed') }}</span>
+            <strong>{{ formatCount(coach.passedTasks) }}</strong>
+          </div>
+          <div>
+            <span>{{ appearance.text('أخطاء عولجت', 'Steps recovered') }}</span>
+            <strong>{{ formatCount(coach.recovered) }}</strong>
+          </div>
+        </div>
+
+
+        <div class="weekly-coaching-stats">
+          <div><span>{{appearance.text("خطوات تحتاج مراجعة","Steps needing review")}}</span><strong>{{formatCount(coach.unresolved)}}</strong></div>
+          <div><span>{{appearance.text("تلميحات استُخدمت","Hints used")}}</span><strong>{{formatCount(coach.hints)}}</strong></div>
+          <div><span>{{appearance.text("توقعات صحيحة","Correct predictions")}}</span><strong>{{formatCount(coach.correctPredictions)}} / {{formatCount(coach.predictions)}}</strong></div>
+        </div>
+        @if (coach.topErrors.length) {
+          <details class="weekly-error-details">
+            <summary>{{ appearance.text('تفاصيل الأنماط المسجلة', 'Recorded error patterns') }}</summary>
+            <ul>
+              @for (issue of coach.topErrors; track issue.label) {
+                <li>
+                  <span>{{ appearance.text(issue.label, issue.labelEnglish ?? issue.label) }}</span>
+                  <strong>{{ formatCount(issue.count) }}</strong>
+                </li>
+              }
+            </ul>
+          </details>
+        }
+        <p class="weekly-source">{{ appearance.text('التقييم والتدريب المقترح محسوبان من محاولات ملفك الحالي. مدرّب Learn Step الذكي يراجع التوصية اختياريًا باستخدام الأعداد المجمعة، ولا يغيّر سجلاتك أو يستبدل التدريب عند اختلافه معه.', 'The assessment and workout come from your active profile practice evidence. The optional Learn Step Coach reviews the recommendation using aggregate counts; it neither changes records nor overrides a disagreement.') }}</p>
+        </details>
+      </section>
+    } @else {
+      <section class="weekly-coaching">
+        <h2>{{appearance.text('ابدأ أول تمرين','Start your first exercise')}}</h2>
+        <p>{{appearance.text('ستظهر توصياتك هنا بعد تسجيل محاولاتك.','Your recommendations will appear after attempts are recorded.')}}</p>
+        <a class="progress-primary" routerLink="/practice">{{appearance.text('جرّب تمرينًا','Try an exercise')}}</a>
+      </section>
+    }
+    <details class="progress-disclosure" data-progress-section="achievements">
+      <summary>{{appearance.text('إنجازاتي ونشاطي','My achievements and activity')}} · {{formatCount(data.completedLessons)}} {{appearance.text('درسًا','lessons')}}</summary>
+    <section class="progress-grid" [attr.aria-label]="appearance.text('ملخص تقدم المتعلم', 'Learner progress summary')">
+      <article class="progress-card">
+        <span>{{ appearance.text('دروس اكتملت', 'Lessons completed') }}</span>
+        <strong>{{ formatCount(data.completedLessons) }}</strong>
+      </article>
+      <article class="progress-card">
+        <span>{{ appearance.text('أمثلة شُغّلت', 'Examples run') }}</span>
+        <strong>{{ formatCount(data.examplesRun) }}</strong>
+      </article>
+      <article class="progress-card">
+        <span>{{ appearance.text('أخطاء تم تصحيحها', 'Corrections made') }}</span>
+        <strong>{{ formatCount(data.corrections) }}</strong>
+      </article>
+      <article class="progress-card">
+        <span>{{ appearance.text('دقائق تركيز', 'Focus minutes') }}</span>
+        <strong>{{ formatCount(data.focusMinutes) }}</strong>
+      </article>
+      <article class="progress-card">
+        <span>{{ appearance.text('نجوم مكتسبة', 'Stars earned') }}</span>
+        <strong>{{ formatCount(data.earnedStars) }}</strong>
+      </article>
+      <article class="progress-card">
+        <span>{{ appearance.text('محاولات الأيام السبعة المعروضة', 'Attempts across the 7 shown days') }}</span>
+        <strong>{{ formatCount(data.weeklyAttempts) }}</strong>
+      </article>
+    </section>
+
+    <section class="weekly-activity" [attr.aria-label]="appearance.text('محاولات آخر ٧ أيام', 'Attempts over the last 7 days')">
+      <h2>{{ appearance.text('محاولات آخر ٧ أيام', 'Attempts over the last 7 days') }}</h2>
+      <div class="weekly-chart">
+        @for (day of data.weeklyActivity; track day.at) {
+          <div class="weekly-day">
+            <span>{{ formatDay(day) }}</span>
+            <meter min="0" [max]="activityMax(data)" [value]="day.attempts"
+              [attr.aria-label]="appearance.text('محاولات يوم ', 'Attempts on ') + formatDay(day)"></meter>
+            <strong>{{ formatCount(day.attempts) }}</strong>
+          </div>
+        }
+      </div>
+    </section>
+
+
+    </details>
+    @if(data.journal){
+      <details class="progress-disclosure" data-progress-section="journal">
+        <summary>{{appearance.text('مراجعة المحاولات والمقارنة','Review attempts and comparison')}}</summary>
+        <learnstep-growth [data]="data" [mode]="'details'" />
+      </details>
+    }
+    @if (data.unavailableSources.length) {
+      <p class="progress-warning" role="status">{{ unavailableCopy() }}</p>
+    }
+    <p class="progress-note">{{ appearance.text('الملف الحالي: ', 'Active profile: ') }}<bdi>{{data.profile.name}}</bdi> · {{appearance.text('بيانات هذا الجهاز','Device records')}}</p>
+  }
+</main>

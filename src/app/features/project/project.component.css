@@ -1,0 +1,33 @@
+main{padding-block:1rem 3rem;line-height:1.7;overflow-wrap:anywhere}
+nav{display:flex;flex-wrap:wrap;gap:.5rem}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1.5rem;margin-bottom:2rem}
+section>div{min-width:0}
+a,input,textarea,select,button{display:inline-block;box-sizing:border-box;background:var(--app-surface);color:var(--app-ink);border:1px solid var(--app-line);padding:.55rem .8rem;border-radius:.75rem;font:inherit;min-height:44px;max-width:100%}
+label,input,textarea,select{display:block;width:100%;margin-block:.45rem}
+a,button{color:var(--app-accent);cursor:pointer;text-decoration:none}
+button{margin-inline-end:.4rem;margin-top:.6rem}
+article{padding:1.5rem;background:white;color:#16312d;border-top:8px solid;border-radius:1rem}
+article p{white-space:pre-wrap}
+img{width:6rem;height:6rem;border-radius:50%;object-fit:cover}
+
+.project-main {max-width:960px;margin-inline:auto;padding-block:clamp(14px,3vw,34px) 36px}
+.project-heading h1 {margin:0;line-height:1.35}
+.project-heading p {margin:.4rem 0 1.4rem;color:var(--app-muted)}
+.card-heading {margin-block:.6rem}
+.card-workspace {align-items:start;gap:1rem;margin-bottom:1rem}
+.card-fields,.card-preview {background:var(--app-surface);border:1px solid var(--app-line);border-radius:1rem;padding:clamp(.75rem,2vw,1.25rem);min-width:0}
+.card-fields h3,.card-preview h3 {margin:0 0 .5rem;font-size:1rem}
+.card-customization,.project-disclosure {border:1px solid var(--app-line);border-radius:.8rem;padding-inline:.75rem;margin-block:.8rem;background:var(--app-surface)}
+.card-customization summary,.project-disclosure > summary {cursor:pointer;min-height:44px;padding-block:.55rem;font-weight:700}
+.card-customization[open],.project-disclosure[open] {padding-block-end:.75rem}
+.card-actions {display:flex;flex-wrap:wrap;gap:.5rem}
+.card-actions button {margin:0}
+.card-actions .finish {background:var(--app-accent);color:var(--app-surface);font-weight:750}
+.card-fields > p[role=status]:empty {display:none}
+.project-profile {color:var(--app-muted);font-size:.85rem}
+@media(max-width:520px){.card-workspace {grid-template-columns:minmax(0,1fr)}.card-actions .finish {flex:1}}
+
+
+.project-heading{padding:var(--ui-panel-padding);border:1px solid var(--app-line);border-radius:var(--ui-radius);background:var(--ui-heading-bg);margin-block-end:16px}
+.project-heading p{margin-block-end:0}
+.card-fields,.card-preview,.card-customization,.project-disclosure{border-radius:var(--ui-radius);box-shadow:var(--ui-shadow)}

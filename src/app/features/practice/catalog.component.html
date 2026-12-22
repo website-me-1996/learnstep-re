@@ -1,0 +1,43 @@
+<main class="practice-catalog">
+  <header class="practice-heading">
+    <h1>{{a.text('التطبيق العملي','Practical exercises')}}</h1>
+    <p>{{a.text('اختر تمرينًا وطبّق خطوة واحدة في كل مرة.','Choose an exercise and practise one step at a time.')}}</p>
+  </header>
+  <nav [attr.aria-label]="a.text('مسارات التطبيق','Practice tracks')">
+    @for(name of names;track name){
+      <a [routerLink]="['/practice',name]" [attr.aria-current]="track()===name?'page':null"><learnstep-bidi [text]="label(tracks[name].name)" /></a>
+    }
+  </nav>
+  <h2 class="practice-track-heading"><learnstep-bidi [text]="label(tracks[track()].name)" /> <span>{{completed()}} / {{rows().length}} {{a.text('مكتمل','completed')}}</span></h2>
+  <div class="controls">
+    <label>{{a.text('المستوى','Level')}}
+      <select #levelsMenu (change)="filter(levelsMenu.value,topic())">
+        <option value="" [selected]="!level()">{{a.text('كل المستويات','All levels')}}</option>
+        @for(key of levelNames;track key){<option [value]="key" [selected]="key===level()">{{label(levels[key])}}</option>}
+      </select>
+    </label>
+    <label>{{a.text('الموضوع','Topic')}}
+      <select #topicsMenu (change)="filter(level(),topicsMenu.value)">
+        <option value="" [selected]="!topic()">{{a.text('كل الموضوعات','All topics')}}</option>
+        @for(key of topicNames();track key){<option [value]="key" [selected]="key===topic()">{{label(topics[key])}}</option>}
+      </select>
+    </label>
+    @if(level() || topic()){<button (click)="filter('','')">{{a.text('عرض الكل','Clear filters')}}</button>}
+  </div>
+  @if(warning()){<p role="alert">{{a.text('تعذّرت قراءة بعض سجلات التدريب.','Some checkpoints could not be read.')}}</p>}
+  @if(level() || topic()){<p role="status">{{a.text('عدد التمارين','Exercises')}} · {{filtered().length}}</p>}
+  <ul class="practice-list">
+    @for(row of filtered();track row.lab.id){
+      @let item=row.lab;
+      <li><a class="lab" [class.recommended]="recommended()===item.id" queryParamsHandling="preserve" [routerLink]="item.href?['/build-page']:['/practice',item.track,item.id]">
+        <small>{{label(levels[item.level])}} · {{label(topics[item.topic])}}</small>
+        @if(recommended()===item.id){<span class="practice-recommendation">{{row.state?.started?a.text('أكمل من هنا','Continue here'):a.text('تمرين مقترح','Suggested exercise')}}</span>}
+        <strong><learnstep-bidi [text]="label(item.title)" /></strong>
+        <span class="practice-goal"><learnstep-bidi [text]="label(item.goal)" /></span>
+        @if(row.state; as state){
+          <b class="practice-card-status">{{state.done?a.text('مكتمل','Completed'):state.started?a.text('أكمل','Resume'):a.text('ابدأ','Start')}} @if(state.started){<span>· {{state.count}} / {{state.total}}</span>} <span class="practice-arrow" aria-hidden="true">←</span></b>
+        } @else {<span>{{a.text('التقدم غير متاح','Progress unavailable')}}</span>}
+      </a></li>
+    } @empty { <li>{{a.text('لا توجد تمارين بهذا الاختيار. جرّب عرض الكل.','No matches. Try clearing the filters.')}}</li> }
+  </ul>
+</main>

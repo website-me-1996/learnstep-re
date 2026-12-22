@@ -1,0 +1,53 @@
+:host { display:block; min-width:0 }
+section { margin-block:1rem; padding:1rem; border:1px solid var(--app-line); border-radius:1rem; background:var(--app-surface) }
+.editor,iframe { border:1px solid var(--app-line); border-radius:.5rem; overflow:hidden; background:white; color:#182a22; width:100%; box-sizing:border-box }
+iframe { height:16rem }
+button { margin-block-start:.8rem; margin-inline-end:.5rem; font:inherit; min-height:44px; background:var(--app-soft); color:var(--app-accent); border:1px solid var(--app-line); border-radius:.6rem; padding:.5rem .9rem; cursor:pointer }
+button:disabled { opacity:.6 }
+.task { overflow-wrap:anywhere; line-height:1.8 }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; background:var(--app-soft); padding:1rem; text-align:left }
+.check { background:var(--app-accent); color:var(--app-surface) }
+.diagnosis { display:block; text-align:start; width:100%; overflow-wrap:anywhere }
+.diagnostic { border-inline-start:4px solid #cb782b; padding:.75rem; background:var(--app-soft); overflow-wrap:anywhere }
+.tokens { display:none }
+@media (max-width:760px), (pointer:coarse) {
+  .tokens { display:flex; flex-wrap:wrap; gap:.3rem; margin-block:.6rem }
+  .tokens button { margin:0; min-width:44px; padding:.45rem; font:1rem monospace }
+}
+
+/* Keep the two surfaces in one workspace; switching panes never recreates an editor or iframe. */
+section {padding:clamp(.65rem,2vw,1rem)}
+.pane-controls,.editor-actions {display:flex;flex-wrap:wrap;gap:.5rem;margin-block:.75rem}
+.pane-controls button,.editor-actions button {margin:0}
+.pane-controls button {flex:1;min-width:0}
+.pane-controls button[aria-pressed="true"] {background:var(--app-accent);color:var(--app-bg);border-color:var(--app-accent)}
+.editor-workspace {display:grid;gap:.75rem;min-width:0}
+.code-pane,.preview-pane {min-width:0}
+.preview-pane h3 {font-size:1rem;margin:0 0 .5rem}
+.preview-empty {min-height:5rem;display:grid;align-content:center;padding:.75rem;border:1px dashed var(--app-line);border-radius:.5rem;color:var(--app-muted)}
+.editor {min-height:10rem}
+iframe {display:block;height:clamp(16rem,42vh,28rem)}
+iframe[hidden],.preview-pane[hidden],.editor[hidden] {display:none}
+.editor-workspace.diagnose {display:none}
+@media (min-width: 820px), (min-width:720px) and (orientation:landscape) {
+  .pane-controls {display:none}
+  .editor-workspace {grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+}
+@media (max-width:819px) and (orientation:portrait), (max-width:719px) {
+  .editor-workspace[data-pane="code"] .preview-pane,
+  .editor-workspace[data-pane="preview"] .code-pane {display:none}
+}
+
+.action-caption { margin:.75rem 0 .25rem; color:var(--app-muted); font-size:.86rem; line-height:1.55; }
+.editor-actions .check { font-weight:750; }
+
+
+section{border-radius:var(--ui-radius);box-shadow:var(--ui-shadow)}
+.task{padding:.65rem .8rem;border-inline-start:3px solid var(--app-accent);border-radius:var(--ui-control-radius);background:var(--app-soft)}
+.editor,.preview-pane iframe{border-radius:var(--ui-control-radius)}
+.editor-actions button,.pane-controls button{border-radius:var(--ui-control-radius)}
+.editor{direction:ltr;text-align:left}
+pre{direction:ltr}
+.ghost-layer{margin-block-start:.5rem;padding:.55rem .7rem;border:1px dashed var(--app-accent);border-radius:var(--ui-control-radius);background:var(--app-raised)}
+.ghost-meta{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;color:var(--app-accent);margin-block-end:.35rem}
+.ghost-layer pre{margin:0;padding:.45rem;background:transparent;font-family:monospace;font-size:.9rem;line-height:1.6;transition:opacity 0.15s ease;user-select:none;pointer-events:none}
